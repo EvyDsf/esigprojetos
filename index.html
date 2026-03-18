@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIGrh - Sistema Integrado de Gestão de RH</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; font-size: 12px; background: #e8e8e8; display: flex; flex-direction: column; height: 100vh; }
+
+    /* HEADER */
+    #header {
+      background: #3a3a3a; color: #fff;
+      display: flex; align-items: center;
+      padding: 0 10px; height: 36px; gap: 10px;
+    }
+    #header .logo-area { display: flex; align-items: center; gap: 6px; min-width: 160px; }
+    #header .logo-area .sig { font-size: 18px; font-weight: bold; color: #5bc8c8; letter-spacing: -1px; }
+    #header .logo-area .sig span { color: #e8a020; }
+    #header .logo-area .subtitle { font-size: 9px; color: #aaa; line-height: 1.2; }
+    #header .divider { width: 1px; height: 24px; background: #666; }
+    #header .sead-title { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #ddd; }
+    #header .spacer { flex: 1; }
+    #header .header-icons { display: flex; align-items: center; gap: 12px; color: #ccc; font-size: 16px; }
+    #header .header-icons .icon-btn { cursor: pointer; padding: 2px 4px; border-radius: 3px; transition: background 0.2s; }
+    #header .header-icons .icon-btn:hover { background: #555; }
+    #header .notif-badge { position: relative; cursor: pointer; }
+    #header .notif-badge .badge {
+      position: absolute; top: -4px; right: -6px;
+      background: #e74c3c; color: #fff; font-size: 8px;
+      border-radius: 50%; width: 13px; height: 13px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #header .user-area {
+      display: flex; align-items: center; gap: 6px;
+      background: #555; padding: 3px 8px; border-radius: 3px;
+      cursor: pointer; font-size: 11px; color: #eee;
+    }
+    #header .user-area:hover { background: #666; }
+
+    /* LAYOUT */
+    #layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* SIDEBAR */
+    #sidebar { width: 160px; background: #4a4a4a; display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
+    #sidebar::-webkit-scrollbar { width: 4px; }
+    #sidebar::-webkit-scrollbar-thumb { background: #666; }
+
+    .search-box { padding: 6px 8px; background: #3a3a3a; }
+    .search-box input {
+      width: 100%; padding: 4px 6px; font-size: 11px;
+      border: 1px solid #666; border-radius: 3px; background: #fff; outline: none;
+    }
+
+    /* Menu item principal */
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 8px 5px 10px;
+      color: #ddd; cursor: pointer; font-size: 11px;
+      border-bottom: 1px solid #555; transition: background 0.15s;
+      user-select: none;
+    }
+    .menu-item:hover { background: #5a5a5a; color: #fff; }
+    .menu-item.active { background: #3a6a3a; color: #fff; }
+    .menu-item .item-left { display: flex; align-items: center; gap: 5px; }
+    .menu-item .dot { width: 6px; height: 6px; border-radius: 50%; background: #5bc8c8; flex-shrink: 0; }
+    .menu-item .arrow { color: #888; font-size: 10px; transition: transform 0.2s; }
+    .menu-item.open .arrow { transform: rotate(90deg); color: #aaa; }
+
+    /* Submenu */
+    .submenu { display: none; background: #3d3d3d; }
+    .submenu.open { display: block; }
+    .submenu-item {
+      padding: 5px 8px 5px 22px;
+      color: #bbb; cursor: pointer; font-size: 11px;
+      border-bottom: 1px solid #484848;
+      transition: background 0.15s;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .submenu-item:hover { background: #555; color: #fff; }
+    .submenu-item.active { background: #2a5a8a; color: #fff; font-weight: bold; }
+    .submenu-item .arrow { color: #666; font-size: 10px; transition: transform 0.2s; }
+    .submenu-item.open .arrow { transform: rotate(90deg); }
+
+    /* Sub-submenu */
+    .sub-submenu { display: none; background: #363636; }
+    .sub-submenu.open { display: block; }
+    .sub-submenu-item {
+      padding: 5px 8px 5px 32px;
+      color: #aaa; cursor: pointer; font-size: 11px;
+      border-bottom: 1px solid #424242;
+      transition: background 0.15s;
+    }
+    .sub-submenu-item:hover { background: #555; color: #fff; }
+    .sub-submenu-item.active { background: #2a5a8a; color: #fff; font-weight: bold; }
+
+    /* MAIN */
+    #main { flex: 1; background: #d8d8d8; overflow: auto; }
+
+    /* Tela inicial */
+    .home-screen {
+      display: flex; align-items: center; justify-content: center;
+      height: 100%;
+    }
+    .center-logo { display: flex; align-items: center; gap: 20px; }
+    .center-logo .logo-box { position: relative; width: 90px; height: 90px; }
+    .center-logo .logo-box .diamond {
+      width: 70px; height: 70px; background: #5bc8c8;
+      transform: rotate(45deg); position: absolute;
+      top: 10px; left: 10px; border-radius: 6px;
+    }
+    .center-logo .logo-box .sig-text {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 26px; font-weight: bold; color: #fff;
+      z-index: 1; letter-spacing: -1px; white-space: nowrap;
+    }
+    .center-logo .logo-box .sig-text span { color: #e8a020; }
+    .center-logo .logo-desc { color: #555; font-size: 13px; line-height: 1.6; }
+    .center-logo .logo-desc strong { font-size: 15px; color: #333; }
+
+    /* Tela de conteúdo */
+    .content-screen { padding: 0; }
+    .content-title {
+      background: #b8cce4; color: #1a3a5a;
+      padding: 6px 12px; font-size: 13px; font-weight: bold;
+      border-bottom: 1px solid #9ab0cc;
+    }
+    .content-body { padding: 14px; }
+
+    /* Formulário */
+    .form-row { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+    .form-group { display: flex; flex-direction: column; gap: 3px; }
+    .form-group label { font-size: 11px; color: #444; }
+    .form-group input, .form-group select {
+      padding: 3px 6px; font-size: 11px;
+      border: 1px solid #aaa; border-radius: 2px;
+      background: #fff; outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: #5bc8c8; }
+
+    .matricula-row { display: flex; align-items: center; gap: 4px; }
+    .matricula-row input { width: 60px; }
+    .matricula-row span { color: #666; }
+    .btn-icon {
+      padding: 3px 6px; font-size: 11px; cursor: pointer;
+      border: 1px solid #aaa; border-radius: 2px; background: #f0f0f0;
+    }
+    .btn-icon:hover { background: #e0e0e0; }
+
+    .opcao-row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+    .opcao-row label { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #444; cursor: pointer; }
+    .checkbox-label { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #444; cursor: pointer; margin-left: auto; }
+
+    .action-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .btn {
+      padding: 4px 12px; font-size: 11px; cursor: pointer;
+      border: 1px solid; border-radius: 2px; font-weight: bold;
+    }
+    .btn-novo { background: #5a8a5a; color: #fff; border-color: #4a7a4a; }
+    .btn-novo:hover { background: #4a7a4a; }
+    .btn-listar { background: #5a7aaa; color: #fff; border-color: #4a6a9a; }
+    .btn-listar:hover { background: #4a6a9a; }
+    .btn-imprimir { background: #e0e0e0; color: #555; border-color: #bbb; }
+    .btn-imprimir:hover { background: #d0d0d0; }
+
+    /* Tabela */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .data-table th {
+      background: #c8d8e8; color: #1a3a5a;
+      padding: 5px 8px; text-align: left;
+      border: 1px solid #aabbd0; font-weight: bold;
+    }
+    .data-table td {
+      padding: 4px 8px; border: 1px solid #ccc;
+      background: #fff; color: #333;
+    }
+    .data-table tr:nth-child(even) td { background: #f4f8fc; }
+    .data-table tr:hover td { background: #ddeeff; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div id="header">
+    <div class="logo-area">
+      <div class="sig">SIG<span>rh</span></div>
+      <div class="subtitle">Sistema Integrado de<br>Gestão de RH</div>
+    </div>
+    <div class="divider"></div>
+    <div class="sead-title">
+      <span>🏠</span><span>SEAD</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="header-icons">
+      <span class="icon-btn" title="Início" onclick="showHome()">🏛️</span>
+      <span class="icon-btn" title="Configurações">🔧</span>
+      <span class="icon-btn" title="Calendário">📅</span>
+      <div class="notif-badge icon-btn" title="Notificações">
+        🔔<span class="badge">5</span>
+      </div>
+      <span class="icon-btn" title="Mensagens">✉️</span>
+    </div>
+    <div class="user-area">👤 FULANO CENTRAL ▾</div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div id="layout">
+    <div id="sidebar"></div>
+      <div class="search-box">
+        <input type="text" placeholder="Pesquisar" />
+      </div>
+
+      <!-- Itens do menu gerados via JS -->
+    </div>
+
+    <div id="main">
+      <div class="home-screen" id="home-screen">
+        <div class="center-logo">
+          <div class="logo-box"></div>
+            <div class="diamond"></div>
+            <div class="sig-text">SIG<span>rh</span></div>
+          </div>
+          <div class="logo-desc">
+            Sistema Integrado de Gestão de<br>
+            <strong>Recursos Humanos e Folha de Pagamento</strong>
+          </div>
+        </div>
+      </div>
+      <div id="content-area" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Estrutura do menu
+    const menuData = [
+      { label: 'Pesquisas', sub: [] },
+      { label: 'Organização', sub: [] },
+      { label: 'Processos', sub: [] },
+      { label: 'Pessoa', sub: [] },
+      { label: 'Processo Seletivo', sub: [] },
+      {
+        label: 'Vínculos', sub: [
+          { label: 'Manter Vínculo Efetivo', action: 'manterVinculoEfetivo' },
+          { label: 'Manter Vínculo Temporário', action: null },
+          { label: 'Manter Vínculo Comissionado', action: null },
+          { label: 'Consultar Vínculos', action: null },
+        ]
+      },
+      {
+        label: 'Funcional', sub: [
+          { label: 'Inscrição', action: null },
+          { label: 'Recadastramento', action: null },
+          { label: 'Cargo Função', action: null },
+          { label: 'Promoção', action: null },
+          { label: 'Frequência', action: null },
+          { label: 'Histórico', action: null },
+          {
+            label: 'Ingresso', sub: [
+              { label: 'Manter Vínculo Efetivo', action: 'manterVinculoEfetivo' },
+              { label: 'Manter Vínculo Temporário', action: null },
+            ]
+          },
+          { label: 'Jornada de Trabalho', action: null },
+          { label: 'Progressão', action: null },
+        ]
+      },
+      { label: 'Licenciamento', sub: [] },
+      { label: 'Afastamentos', sub: [] },
+      { label: 'Movimentação', sub: [] },
+      { label: 'Vantagem Pecuniária', sub: [] },
+      { label: 'Diárias', sub: [] },
+      { label: 'Benefícios', sub: [] },
+      { label: 'Pagamentos', sub: [] },
+      { label: 'Saúde do Servidor', sub: [] },
+      { label: 'Previdência', sub: [] },
+      { label: 'Dados Gerenciais', sub: [] },
+      { label: 'Folhas Anuais', sub: [] },
+      { label: 'Solicitações', sub: [] },
+      { label: 'Segurança', sub: [] },
+      { label: 'eSocial', sub: [] },
+      { label: 'Serviços', sub: [] },
+      { label: 'Ajuda', sub: [] },
+      { label: 'Suspensas', sub: [] },
+    ];
+
+    // Renderiza o menu
+    function buildMenu() {
+      const sidebar = document.getElementById('sidebar');
+      // mantém o search-box
+      const searchBox = sidebar.querySelector('.search-box');
+      sidebar.innerHTML = '';
+      sidebar.appendChild(searchBox);
+
+      menuData.forEach((item, i) => {
+        const hasChildren = item.sub && item.sub.length > 0;
+        const el = document.createElement('div');
+        el.className = 'menu-item';
+        el.dataset.index = i;
+        el.innerHTML = `
+          <div class="item-left"><span class="dot"></span>${item.label}</div>
+          ${hasChildren ? '<span class="arrow">▶</span>' : ''}
+        `;
+
+        if (hasChildren) {
+          el.addEventListener('click', () => toggleMenu(el, item.sub, 1));
+        }
+
+        sidebar.appendChild(el);
+
+        // submenu container
+        if (hasChildren) {
+          const sub = document.createElement('div');
+          sub.className = 'submenu';
+          sub.dataset.parent = i;
+          item.sub.forEach((s, j) => {
+            const hasGrandChildren = s.sub && s.sub.length > 0;
+            const sEl = document.createElement('div');
+            sEl.className = 'submenu-item';
+            sEl.innerHTML = `
+              ${s.label}
+              ${hasGrandChildren ? '<span class="arrow">▶</span>' : ''}
+            `;
+            if (s.action) {
+              sEl.addEventListener('click', (e) => { e.stopPropagation(); activateAction(s.action, sEl); });
+            } else if (hasGrandChildren) {
+              sEl.addEventListener('click', (e) => { e.stopPropagation(); toggleSubSub(sEl, s.sub); });
+            }
+            sub.appendChild(sEl);
+
+            if (hasGrandChildren) {
+              const subsub = document.createElement('div');
+              subsub.className = 'sub-submenu';
+              s.sub.forEach(ss => {
+                const ssEl = document.createElement('div');
+                ssEl.className = 'sub-submenu-item';
+                ssEl.textContent = ss.label;
+                if (ss.action) ssEl.addEventListener('click', (e) => { e.stopPropagation(); activateAction(ss.action, ssEl); });
+                subsub.appendChild(ssEl);
+              });
+              sub.appendChild(subsub);
+            }
+          });
+          sidebar.appendChild(sub);
+        }
+      });
+    }
+
+    function toggleMenu(el, sub, level) {
+      const isOpen = el.classList.contains('open');
+      // fecha todos do mesmo nível
+      document.querySelectorAll('.menu-item.open').forEach(m => {
+        m.classList.remove('open', 'active');
+        const idx = m.dataset.index;
+        const subEl = document.querySelector(`.submenu[data-parent="${idx}"]`);
+        if (subEl) subEl.classList.remove('open');
+      });
+      if (!isOpen) {
+        el.classList.add('open', 'active');
+        const idx = el.dataset.index;
+        const subEl = document.querySelector(`.submenu[data-parent="${idx}"]`);
+        if (subEl) subEl.classList.add('open');
+      }
+    }
+
+    function toggleSubSub(el, sub) {
+      const isOpen = el.classList.contains('open');
+      document.querySelectorAll('.submenu-item.open').forEach(m => {
+        m.classList.remove('open');
+        const next = m.nextElementSibling;
+        if (next && next.classList.contains('sub-submenu')) next.classList.remove('open');
+      });
+      if (!isOpen) {
+        el.classList.add('open');
+        const next = el.nextElementSibling;
+        if (next && next.classList.contains('sub-submenu')) next.classList.add('open');
+      }
+    }
+
+    function activateAction(action, el) {
+      // remove active de todos
+      document.querySelectorAll('.submenu-item.active, .sub-submenu-item.active').forEach(e => e.classList.remove('active'));
+      el.classList.add('active');
+
+      if (action === 'manterVinculoEfetivo') showManterVinculoEfetivo();
+    }
+
+    function showHome() {
+      document.getElementById('home-screen').style.display = 'flex';
+      document.getElementById('content-area').style.display = 'none';
+      document.querySelectorAll('.menu-item.active, .submenu-item.active, .sub-submenu-item.active').forEach(e => e.classList.remove('active'));
+      document.querySelectorAll('.menu-item.open').forEach(e => {
+        e.classList.remove('open');
+        const idx = e.dataset.index;
+        const sub = document.querySelector(`.submenu[data-parent="${idx}"]`);
+        if (sub) sub.classList.remove('open');
+      });
+    }
+
+    function showContent(html) {
+      document.getElementById('home-screen').style.display = 'none';
+      const area = document.getElementById('content-area');
+      area.style.display = 'block';
+      area.innerHTML = html;
+    }
+
+    function showManterVinculoEfetivo() {
+      showContent(`
+        <div class="content-screen">
+          <div class="content-title">Manter Vínculo Efetivo</div>
+          <div class="content-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Matrícula</label>
+                <div class="matricula-row">
+                  <input type="text" style="width:80px" placeholder="" />
+                  <span>-</span>
+                  <input type="text" style="width:30px" placeholder="01" />
+                  <button class="btn-icon" title="Buscar">🔍</button>
+                  <button class="btn-icon" title="Limpar">✏️</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Regime de trabalho:</label>
+                <select style="width:140px">
+                  <option value=""></option>
+                  <option>Estatutário</option>
+                  <option>CLT</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Situação previdenciária:</label>
+                <select style="width:160px">
+                  <option value=""></option>
+                  <option>RPPS</option>
+                  <option>RGPS</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Relação de trabalho:</label>
+                <select style="width:140px">
+                  <option value=""></option>
+                  <option>Efetivo</option>
+                  <option>Comissionado</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Classificar por:</label>
+                <select style="width:140px">
+                  <option value=""></option>
+                  <option>Nome</option>
+                  <option>Matrícula</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row" style="align-items:center;">
+              <span style="font-size:11px;color:#444;font-weight:bold;">Opção:</span>
+              <label class="opcao-row"><input type="radio" name="opcao" value="todos" checked /> Todos</label>
+              <label class="opcao-row"><input type="radio" name="opcao" value="vigentes" /> Somente os vigentes</label>
+              <label class="opcao-row"><input type="radio" name="opcao" value="admitidos" /> Admitidos no período</label>
+              <label class="opcao-row"><input type="radio" name="opcao" value="incluidos" /> Incluídos no período</label>
+              <label class="checkbox-label" style="margin-left:20px;">
+                <input type="checkbox" /> Somente Portadores de Necessidade Especial
+              </label>
+            </div>
+            <div class="action-bar">
+              <button class="btn btn-novo">+ Novo</button>
+              <button class="btn btn-listar" onclick="listarVinculos()">≡ Listar</button>
+              <button class="btn btn-imprimir">🖨 Imprimir</button>
+            </div>
+            <div id="tabela-vinculos"></div>
+          </div>
+        </div>
+      `);
+    }
+
+    function listarVinculos() {
+      document.getElementById('tabela-vinculos').innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Matrícula</th>
+              <th>Nome</th>
+              <th>CPF</th>
+              <th>Data do exercício</th>
+              <th>Desligamento</th>
+              <th>Histórico dos dados bancários</th>
+              <th>Situação previdenciária</th>
+              <th>Regime previdenciário</th>
+              <th>Regime de trabalho</th>
+              <th>Data da rescisão</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>123456-1</td>
+              <td>JOÃO DA SILVA SOUZA</td>
+              <td>000.000.000-00</td>
+              <td>01/03/2010</td>
+              <td></td>
+              <td>Ver</td>
+              <td>RPPS</td>
+              <td>Próprio</td>
+              <td>Estatutário</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>234567-1</td>
+              <td>MARIA OLIVEIRA SANTOS</td>
+              <td>111.111.111-11</td>
+              <td>15/06/2015</td>
+              <td></td>
+              <td>Ver</td>
+              <td>RPPS</td>
+              <td>Próprio</td>
+              <td>Estatutário</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>345678-1</td>
+              <td>CARLOS PEREIRA LIMA</td>
+              <td>222.222.222-22</td>
+              <td>20/01/2018</td>
+              <td></td>
+              <td>Ver</td>
+              <td>RGPS</td>
+              <td>Geral</td>
+              <td>CLT</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    buildMenu();
+  </script>
+</body>
+</html>
